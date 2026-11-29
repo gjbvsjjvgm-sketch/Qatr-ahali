@@ -12,6 +12,7 @@ interface PaymentLink {
   amount: number;
   currency: string;
   description: string;
+  chaletName?: string;
   checkInDate?: string;
   checkOutDate?: string;
   createdAt: string;
@@ -49,8 +50,9 @@ const paymentLinks: Map<string, PaymentLink> = new Map([
       id: 'QTR-2026-489102',
       beneficiaryName: 'ناصر محمد المري',
       amount: 1800.00,
-      currency: 'ر.ق',
+      currency: 'QAR',
       description: 'حجز شاليه سيلين الفاخر - ليلتان مع مسبح خاص',
+      chaletName: 'شاليهات سيلين الفاخرة (Sealine)',
       checkInDate: '2026-12-01',
       checkOutDate: '2026-12-03',
       createdAt: new Date().toISOString(),
@@ -94,8 +96,8 @@ async function startServer() {
 
   // Create a new payment link
   app.post('/api/links', (req, res) => {
-    const { beneficiaryName, amount, description, checkInDate, checkOutDate } = req.body;
-    
+    const { beneficiaryName, amount, description, chaletName, checkInDate, checkOutDate } = req.body;
+
     if (!beneficiaryName || !amount || isNaN(Number(amount))) {
       return res.status(400).json({ error: 'اسم العميل والمبلغ مطلوبان بشكل صحيح' });
     }
@@ -105,8 +107,9 @@ async function startServer() {
       id,
       beneficiaryName: beneficiaryName.trim(),
       amount: Number(amount),
-      currency: 'ر.ق',
+      currency: 'QAR',
       description: description ? description.trim() : 'حجز شاليه قطري',
+      chaletName: chaletName ? String(chaletName).trim() : 'شاليه سيلين الفاخر',
       checkInDate: checkInDate || '',
       checkOutDate: checkOutDate || '',
       createdAt: new Date().toISOString(),

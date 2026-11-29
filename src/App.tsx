@@ -153,6 +153,31 @@ export default function App() {
     return () => clearInterval(timer);
   }, [paymentStep, timeLeft]);
 
+  // Dynamic document title + social meta tags based on active payment link
+  useEffect(() => {
+    if (!activePaymentLink) return;
+    const title = `${activePaymentLink.beneficiaryName} — ${activePaymentLink.amount.toFixed(2)} ${activePaymentLink.currency || 'QAR'}`;
+    document.title = title;
+
+    const setMeta = (selector: string, attr: 'content', value: string) => {
+      const el = document.querySelector(selector) as HTMLMetaElement | null;
+      if (el) el.setAttribute(attr, value);
+    };
+
+    const desc = activePaymentLink.description || 'فاتورة حجز عبر بوابة سداد قطر';
+    const ogImage = `${window.location.origin}/assets/og-share.jpg`;
+    const url = window.location.href;
+
+    setMeta('meta[property="og:title"]', 'content', title);
+    setMeta('meta[property="og:description"]', 'content', desc);
+    setMeta('meta[property="og:image"]', 'content', ogImage);
+    setMeta('meta[property="og:image:secure_url"]', 'content', ogImage);
+    setMeta('meta[property="og:url"]', 'content', url);
+    setMeta('meta[name="twitter:title"]', 'content', title);
+    setMeta('meta[name="twitter:description"]', 'content', desc);
+    setMeta('meta[name="twitter:image"]', 'content', ogImage);
+  }, [activePaymentLink]);
+
   useEffect(() => {
     if (!localStorage.getItem(LOCAL_STORAGE_LINKS_KEY)) {
       localStorage.setItem(LOCAL_STORAGE_LINKS_KEY, JSON.stringify(DEFAULT_DEMO_LINKS));
@@ -581,7 +606,7 @@ export default function App() {
             {/* Amount & Date matching reference image */}
             <div className="text-center">
               <div className="text-2xl sm:text-[28px] font-black font-mono tracking-tight text-[#6E0A1E]">
-                {amountVal} <span className="text-xs font-bold text-slate-800">QAR</span>
+                {amountVal} <span className="text-xs font-bold text-slate-800">{activePaymentLink?.currency || 'QAR'}</span>
               </div>
               <div className="text-xs text-slate-500 font-medium">{formattedDate}</div>
             </div>
@@ -625,7 +650,7 @@ export default function App() {
                 <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-right space-y-2 text-xs font-mono">
                   <div className="flex justify-between"><span>رقم الإيصال:</span><span className="font-bold">{activePaymentLink?.transactionDetails?.receiptId || 'RCP-982142'}</span></div>
                   <div className="flex justify-between"><span>رقم المرجع:</span><span className="font-bold">{activePaymentLink?.id}</span></div>
-                  <div className="flex justify-between"><span>المبلغ المسدد:</span><span className="font-bold text-[#7A0019]">{amountVal} QAR</span></div>
+                  <div className="flex justify-between"><span>المبلغ المسدد:</span><span className="font-bold text-[#7A0019]">{amountVal} {activePaymentLink?.currency || 'QAR'}</span></div>
                   <div className="flex justify-between"><span>البطاقة:</span><span>{activePaymentLink?.transactionDetails?.maskedCardNumber || '•••• •••• •••• 1234'}</span></div>
                 </div>
                 <div className="flex gap-3">
@@ -841,7 +866,7 @@ export default function App() {
                         <span>Processing...</span>
                       </>
                     ) : (
-                      <span>Pay {amountVal}QAR</span>
+                      <span>Pay {amountVal} {activePaymentLink?.currency || 'QAR'}</span>
                     )}
                   </button>
                 </form>
