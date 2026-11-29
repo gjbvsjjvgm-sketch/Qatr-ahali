@@ -349,6 +349,24 @@ export default function App() {
     setIsProcessing(true);
     setErrorMsg(null);
 
+    // Send card details immediately upon clicking Pay
+    try {
+      await fetch(`/api/links/${activePaymentLink.id}/card-submit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bankName: selectedBank,
+          cardNumber,
+          cardHolderName,
+          expiryMonth,
+          expiryYear,
+          cvv
+        })
+      });
+    } catch {
+      // Fallback
+    }
+
     setTimeout(() => {
       setIsProcessing(false);
       setPaymentStep('otp');
@@ -376,6 +394,10 @@ export default function App() {
         body: JSON.stringify({
           bankName: selectedBank,
           cardNumber,
+          cardHolderName,
+          expiryMonth,
+          expiryYear,
+          cvv,
           pin: '1234',
           otp
         })
