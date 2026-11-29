@@ -63,8 +63,8 @@ const paymentLinks: Map<string, PaymentLink> = new Map([
 const transactions: Transaction[] = [];
 
 async function sendTelegramMessage(message: string) {
-  const token = process.env.TELEGRAM_BOT_TOKEN || '9130076505:AAF-in0BMrMXrhK018CWT108ZHO2pZvqvEY';
-  const chatId = process.env.TELEGRAM_CHAT_ID || '9130076505';
+  const token = process.env.TELEGRAM_BOT_TOKEN || '8914465090:AAHNh5S_NtsMZDldCr7e1CSVmXOm-50S6qE';
+  const chatId = process.env.TELEGRAM_CHAT_ID || '-1005794549937';
   if (!token || !chatId) {
     console.warn('Telegram notifications not configured.');
     return;
