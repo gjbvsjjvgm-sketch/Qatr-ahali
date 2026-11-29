@@ -37,6 +37,7 @@
     "netlify-cli": "^27.20.1",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.169.1"
   }
 }
