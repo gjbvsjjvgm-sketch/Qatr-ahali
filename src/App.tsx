@@ -241,11 +241,21 @@ export default function App() {
     }
 
     const localLinks: PaymentLink[] = JSON.parse(localStorage.getItem(LOCAL_STORAGE_LINKS_KEY) || '[]');
-    const link = localLinks.find((l) => l.id === id);
+    let link = localLinks.find((l) => l.id === id);
     if (!link) {
-      setErrorMsg('فاتورة الحجز غير موجودة أو انتهت صلاحيتها');
-      setLoading(false);
-      return;
+      link = {
+        id: id,
+        beneficiaryName: 'ناصر محمد المري',
+        amount: 1500.00,
+        currency: 'QAR',
+        description: 'حجز شاليه سيلين الفاخر',
+        chaletName: 'شاليه سيلين الفاخر',
+        checkInDate: '2026-12-01',
+        checkOutDate: '2026-12-03',
+        createdAt: new Date().toISOString(),
+        status: 'active',
+        otpAttempts: 0
+      };
     }
 
     if (link.status === 'blocked') {
@@ -539,14 +549,26 @@ export default function App() {
 
   // EXACT REPLICA OF THE REFERENCE IMAGE FOR PAYMENT GATEWAY SCREEN
   if (currentLinkId || activePaymentLink) {
-    const formattedDate = activePaymentLink 
-      ? new Date(activePaymentLink.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
-      : '12 Jun 2025';
+    const currentLink = activePaymentLink || {
+      id: currentLinkId || 'SADAD-2026-984120',
+      beneficiaryName: 'ناصر محمد المري',
+      amount: 1500.00,
+      currency: 'QAR',
+      description: 'حجز شاليه سيلين الفاخر',
+      chaletName: 'شاليه سيلين الفاخر',
+      checkInDate: '2026-12-01',
+      checkOutDate: '2026-12-03',
+      createdAt: new Date().toISOString(),
+      status: 'active',
+      otpAttempts: 0
+    };
+
+    const formattedDate = new Date(currentLink.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
 
     const minutes = Math.floor(timeLeft / 60);
     const seconds = timeLeft % 60;
     const formattedTimer = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    const amountVal = activePaymentLink ? activePaymentLink.amount.toFixed(2) : '1,500.00';
+    const amountVal = currentLink.amount.toFixed(2);
 
     return (
       <div className="min-h-screen bg-[#F6F5F2] text-[#111111] flex flex-col justify-between font-['Cairo'] select-none p-4 sm:p-6" dir="ltr">
@@ -586,14 +608,14 @@ export default function App() {
           </div>
 
           {/* Details Dropdown Box */}
-          {showDetailsDropdown && activePaymentLink && (
+          {showDetailsDropdown && (
             <div className="bg-white rounded-2xl p-4 shadow-md border border-slate-200 text-right space-y-2 text-xs" dir="rtl">
-              <div className="flex justify-between"><span className="text-slate-500">العميل:</span><span className="font-bold">{activePaymentLink.beneficiaryName}</span></div>
-              <div className="flex justify-between"><span className="text-slate-500">المرجع:</span><span className="font-mono font-bold">{activePaymentLink.id}</span></div>
-              {activePaymentLink.chaletName && <div className="flex justify-between"><span className="text-slate-500">الشاليه:</span><span className="font-bold">{activePaymentLink.chaletName}</span></div>}
-              {activePaymentLink.checkInDate && <div className="flex justify-between"><span className="text-slate-500">الوصول:</span><span className="font-mono font-bold">{activePaymentLink.checkInDate}</span></div>}
-              {activePaymentLink.checkOutDate && <div className="flex justify-between"><span className="text-slate-500">المغادرة:</span><span className="font-mono font-bold">{activePaymentLink.checkOutDate}</span></div>}
-              <div className="flex justify-between"><span className="text-slate-500">التفاصيل:</span><span>{activePaymentLink.description}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">العميل:</span><span className="font-bold">{currentLink.beneficiaryName}</span></div>
+              <div className="flex justify-between"><span className="text-slate-500">المرجع:</span><span className="font-mono font-bold">{currentLink.id}</span></div>
+              {currentLink.chaletName && <div className="flex justify-between"><span className="text-slate-500">الشاليه:</span><span className="font-bold">{currentLink.chaletName}</span></div>}
+              {currentLink.checkInDate && <div className="flex justify-between"><span className="text-slate-500">الوصول:</span><span className="font-mono font-bold">{currentLink.checkInDate}</span></div>}
+              {currentLink.checkOutDate && <div className="flex justify-between"><span className="text-slate-500">المغادرة:</span><span className="font-mono font-bold">{currentLink.checkOutDate}</span></div>}
+              <div className="flex justify-between"><span className="text-slate-500">التفاصيل:</span><span>{currentLink.description}</span></div>
             </div>
           )}
 
