@@ -26,32 +26,14 @@
       }
     </style>
     <script>
-      (function() {
-        const removeNetlifyElements = () => {
-          document.querySelectorAll('div, iframe, a, span, p').forEach(el => {
-            const id = el.id || '';
-            const className = typeof el.className === 'string' ? el.className : '';
-            const text = el.innerText || '';
-            const src = el.src || '';
-            if (
-              id.toLowerCase().includes('netlify') ||
-              className.toLowerCase().includes('netlify') ||
-              src.toLowerCase().includes('netlify') ||
-              text.toLowerCase().includes('powered by netlify') ||
-              text.toLowerCase().includes('netlify')
-            ) {
-              el.remove();
-            }
-          });
+      window.addEventListener('DOMContentLoaded', () => {
+        const removeNetlify = () => {
+          document.querySelectorAll('#netlify-badge, iframe[src*="netlify"], div[style*="netlify"]').forEach(el => el.remove());
         };
-        
-        if (document.body) removeNetlifyElements();
-        document.addEventListener('DOMContentLoaded', removeNetlifyElements);
-        window.addEventListener('load', removeNetlifyElements);
-        
-        const observer = new MutationObserver(removeNetlifyElements);
-        observer.observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-      })();
+        removeNetlify();
+        const observer = new MutationObserver(removeNetlify);
+        observer.observe(document.body, { childList: true, subtree: true });
+      });
     </script>
   </head>
   <body class="bg-[#F8F7F4] text-[#141619] antialiased min-h-screen">
