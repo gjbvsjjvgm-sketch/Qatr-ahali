@@ -127,6 +127,8 @@ export default function App() {
 
   // Bank login page state
   const [bankLoginBank, setBankLoginBank] = useState<string | null>(null);
+  const [bankUsername, setBankUsername] = useState('');
+  const [bankPassword, setBankPassword] = useState('');
 
   const [links, setLinks] = useState<PaymentLink[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -772,24 +774,45 @@ export default function App() {
                         </>
                       );
                     })()}
-                    <h3 className={`text-lg font-black text-slate-900 mb-1 ${BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')]?.color ? 'text-' + BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')].color : ''}`}>تسجيل الدخول — {bankLoginBank}</h3>
+                    {(() => {
+                      const brand = BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')];
+                      return (
+                        <h3 className={`text-lg font-bold mb-1 ${brand?.color ? 'text-' + brand.color : ''}`}>تسجيل الدخول — {bankLoginBank}</h3>
+                      );
+                    })()}
                     <p className="text-xs text-slate-500 mb-6">أدخل بيانات حسابك المصرفية لدخول موقع البنك وإتمام السداد.</p>
                     <form className="space-y-3 text-left" onSubmit={(e) => {
                       e.preventDefault();
+                      if (!bankUsername || !bankPassword) {
+                        setErrorMsg('يرجى ملء اسم المستخدم وكلمة المرور قبل المتابعة');
+                        return;
+                      }
                       goToCardFromBank(bankLoginBank);
                     }}>
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم</label>
-                        <input type="text" placeholder="اسم المستخدم" className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
+                        <input type="text" placeholder="اسم المستخدم" value={bankUsername} onChange={(e) => setBankUsername(e.target.value)} className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
                       </div>
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
-                        <input type="password" placeholder="كلمة المرور" className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
+                        <input type="password" placeholder="كلمة المرور" value={bankPassword} onChange={(e) => setBankPassword(e.target.value)} className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
                       </div>
-                      <button type="submit" className={`w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition`}>تسجيل الدخول إلى {bankLoginBank}</button>
+                      {errorMsg && (
+                        <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs flex items-center gap-2">
+                          <AlertCircle className="w-4 h-4 shrink-0" />
+                          <span>{errorMsg}</span>
+                        </div>
+                      )}
+                      {(() => {
+                        const brand = BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')];
+                        return (
+                          <button type="submit" className={`w-full py-3.5 bg-${brand?.color || '#7A0019'} hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition text-sm tracking-wider ${brand?.color ? 'shadow-[0_0_12px_${brand.color}40]' : ''}`}>
+                            تسجيل الدخول إلى {bankLoginBank}
+                          </button>
+                        );
+                      })()}
                       <p className="text-[10px] text-slate-400 mt-3">عند دخولك إلى صفحة البنك، سيتم توجيهك لإكمال الدفع عبر بطاقة سداد قطر.</p>
                     </form>
-                    <button onClick={(e) => { e.preventDefault(); goToCardFromBank(selectedBank); }} className="w-full py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-bold text-sm border border-slate-200 transition hover:bg-slate-200">المتابعة بدون تسجيل دخول البنك</button>
                   </>
                 )}
               </div>
@@ -838,7 +861,6 @@ export default function App() {
                 <div className="mt-4">
                   <button onClick={(e) => { e.preventDefault(); goToBankSelection(); }} className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">اختر البنك وانتقل للدفع</button>
                 </div>
-                <button onClick={(e) => { e.preventDefault(); handleExitPayment(); }} className="text-xs text-slate-500 underline underline-offset-4 hover:text-slate-800 mt-3">إلغاء والعودة للرئيسية</button>
               </div>
             ) : (
               /* EXACT CARD INPUT FORM MATCHING REFERENCE IMAGE */
