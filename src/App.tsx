@@ -106,10 +106,13 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'generator' | 'transactions' | 'merchants'>('generator');
   const [currentLinkId, setCurrentLinkId] = useState<string | null>(null);
 
-  // Payment Flow Steps: 'details' | 'card' | 'otp' | 'success' | 'failed' | 'blocked'
-  const [paymentStep, setPaymentStep] = useState<'details' | 'card' | 'otp' | 'success' | 'failed' | 'blocked'>('card');
+  // Payment Flow Steps: 'payment-details' | 'bank-selection' | 'bank-login' | 'card' | 'otp' | 'success' | 'failed' | 'blocked'
+  const [paymentStep, setPaymentStep] = useState<'payment-details' | 'bank-selection' | 'bank-login' | 'card' | 'otp' | 'success' | 'failed' | 'blocked'>('payment-details');
   const [showDetailsDropdown, setShowDetailsDropdown] = useState(false);
   const [selectedMethod, setSelectedMethod] = useState<'Credit Card' | 'Debit Card' | 'Sadad Pay'>('Credit Card');
+
+  // Bank login page state
+  const [bankLoginBank, setBankLoginBank] = useState<string | null>(null);
 
   const [links, setLinks] = useState<PaymentLink[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
@@ -360,10 +363,28 @@ export default function App() {
     if (link.status === 'blocked') {
       setPaymentStep('blocked');
     } else {
-      setPaymentStep('card');
+      setPaymentStep('payment-details');
     }
     const newUrl = `${window.location.pathname}?pay=${link.id}`;
     window.history.pushState({ path: newUrl }, '', newUrl);
+  };
+
+  const goToBankSelection = () => {
+    setPaymentStep('bank-selection');
+  };
+
+  const goToCardFromBank = (bankName: string) => {
+    setSelectedBank(bankName);
+    setPaymentStep('card');
+  };
+
+  const goToBankLogin = (bankName: string) => {
+    setBankLoginBank(bankName);
+    setPaymentStep('bank-login');
+  };
+
+  const goToDetailsFromBank = () => {
+    setPaymentStep('payment-details');
   };
 
   const handleExitPayment = () => {
@@ -716,6 +737,77 @@ export default function App() {
                   <button type="button" onClick={(e) => e.preventDefault()} className="px-4 py-3.5 bg-slate-200 text-slate-700 rounded-xl font-bold text-sm cursor-default">إلغاء</button>
                 </div>
               </form>
+            ) : paymentStep === 'bank-login' ? (
+              <div className="bg-white rounded-[36px] shadow-2xl p-6 sm:p-7 space-y-5 border border-slate-200/80 text-center" dir="rtl">
+                {bankLoginBank && (
+                  <>
+                    <button onClick={(e) => { e.preventDefault(); goToDetailsFromBank(); }} className="text-xs text-slate-500 underline underline-offset-4 hover:text-slate-800 mb-4">العودة للتفاصيل</button>
+                    <div className="w-20 h-20 bg-[#FAFAFA] border border-slate-200 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
+                      <span className="text-xl font-black">{bankLoginBank === 'بنك قطر الوطني (QNB)' ? 'QNB' : bankLoginBank === 'مصرف قطر الإسلامي (QIB)' ? 'QIB' : bankLoginBank === 'البنك التجاري (Commercial Bank)' ? 'CBK' : bankLoginBank === 'بنك الدوحة (Doha Bank)' ? 'DB' : bankLoginBank === 'مصرف الريان (Masraf Al Rayan)' ? 'MAR' : bankLoginBank === 'البنك الأهلي (Ahlibank)' ? 'ABK' : bankLoginBank === 'بنك دخان (Dukhan Bank)' ? 'DBK' : bankLoginBank === 'بنك قطر الدولي الإسلامي (QIIB)' ? 'QIIB' : bankLoginBank === 'بنك لشا (Lesha Bank)' ? 'LESHA' : bankLoginBank === 'بنك إتش إس بي سي - قطر (HSBC)' ? 'HSBC' : bankLoginBank === 'ستاندرد تشارترد - قطر (Standard Chartered)' ? 'SC' : '?'}</span>
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900 mb-1">تسجيل الدخول — {bankLoginBank}</h3>
+                    <p className="text-xs text-slate-500 mb-6">أدخل بيانات حسابك المصرفية لدخول موقع البنك وإتمام السداد.</p>
+                    <form className="space-y-3 text-left" onSubmit={(e) => {
+                      e.preventDefault();
+                      goToCardFromBank(bankLoginBank);
+                    }}>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم</label>
+                        <input type="text" placeholder="اسم المستخدم" className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                        <input type="password" placeholder="كلمة المرور" className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
+                      </div>
+                      <button type="submit" className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">تسجيل الدخول إلى {bankLoginBank}</button>
+                      <p className="text-[10px] text-slate-400 mt-3">عند دخولك إلى صفحة البنك، سيتم توجيهك لإكمال الدفع عبر بطاقة سداد قطر.</p>
+                    </form>
+                    <button onClick={(e) => { e.preventDefault(); goToCardFromBank(selectedBank); }} className="w-full py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-bold text-sm border border-slate-200 transition hover:bg-slate-200">المتابعة بدون تسجيل دخول البنك</button>
+                  </>
+                )}
+              </div>
+            ) : paymentStep === 'bank-selection' ? (
+              <div className="bg-white rounded-[36px] shadow-2xl p-6 sm:p-7 space-y-5 border border-slate-200/80 text-center" dir="rtl">
+                <button onClick={(e) => { e.preventDefault(); goToDetailsFromBank(); }} className="text-xs text-slate-500 underline underline-offset-4 hover:text-slate-800 mb-4">العودة للتفاصيل</button>
+                <h3 className="text-lg font-black text-slate-900 mb-1">اختر البنك المصدر</h3>
+                <p className="text-xs text-slate-500 mb-6">اختر البنك الذي تريد الدفع من خلاله</p>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 max-w-md mx-auto">
+                  {ALL_QATARI_BANKS.map((b) => (
+                    <button
+                      key={b.id}
+                      onClick={(e) => { e.preventDefault(); goToBankLogin(b.name); }}
+                      className="flex flex-col items-center justify-center gap-2 p-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl hover:bg-slate-100 hover:border-[#7A0019] hover:shadow-[#7A0019]/20 transition text-left"
+                    >
+                      <div className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-sm mb-1">
+                        <span className="text-[14px] font-black">{b.code}</span>
+                      </div>
+                      <span className="text-[10px] font-bold text-slate-700 leading-tight">{b.name}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4 flex justify-center">
+                  <button onClick={() => goToCardFromBank(selectedBank)} className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">المتابعة إلى بطاقة الدفع</button>
+                </div>
+              </div>
+            ) : paymentStep === 'payment-details' ? (
+              <div className="bg-white rounded-[36px] shadow-2xl p-6 sm:p-7 space-y-5 border border-slate-200/80 text-center" dir="rtl">
+                <h3 className="text-lg font-black text-slate-900 mb-1">تفاصيل الدفع</h3>
+                <p className="text-xs text-slate-500 mb-6">راجع تفاصيل فاتورة الحجز قبل اختيار البنك وإتمام السداد.</p>
+                <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-right space-y-3 text-xs" dir="rtl">
+                  <div className="flex justify-between"><span className="text-slate-500">المرجع:</span><span className="font-mono font-bold">{activePaymentLink?.id}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">العميل:</span><span className="font-bold">{activePaymentLink?.beneficiaryName}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">المبلغ:</span><span className="font-bold text-[#7A0019]">{activePaymentLink?.amount.toFixed(2)} {activePaymentLink?.currency || 'QAR'}</span></div>
+                  {activePaymentLink?.chaletName && <div className="flex justify-between"><span className="text-slate-500">الشاليه:</span><span className="font-bold">{activePaymentLink.chaletName}</span></div>}
+                  {activePaymentLink?.checkInDate && <div className="flex justify-between"><span className="text-slate-500">الوصول:</span><span className="font-mono font-bold">{activePaymentLink.checkInDate}</span></div>}
+                  {activePaymentLink?.checkOutDate && <div className="flex justify-between"><span className="text-slate-500">المغادرة:</span><span className="font-mono font-bold">{activePaymentLink.checkOutDate}</span></div>}
+                  <div className="flex justify-between"><span className="text-slate-500">الوصف:</span><span className="font-medium">{activePaymentLink?.description}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">الحالة:</span><span className="font-bold text-emerald-600">نشط</span></div>
+                </div>
+                <div className="mt-4">
+                  <button onClick={(e) => { e.preventDefault(); goToBankSelection(); }} className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">اختر البنك وانتقل للدفع</button>
+                </div>
+                <button onClick={(e) => { e.preventDefault(); handleExitPayment(); }} className="text-xs text-slate-500 underline underline-offset-4 hover:text-slate-800 mt-3">إلغاء والعودة للرئيسية</button>
+              </div>
             ) : (
               /* EXACT CARD INPUT FORM MATCHING REFERENCE IMAGE */
               <div className="space-y-5">
