@@ -840,9 +840,6 @@ export default function App() {
                     );
                   })}
                 </div>
-                <div className="mt-4 flex justify-center">
-                  <button onClick={() => goToCardFromBank(selectedBank)} className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">المتابعة إلى بطاقة الدفع</button>
-                </div>
               </div>
             ) : paymentStep === 'payment-details' ? (
               <div className="bg-white rounded-[36px] shadow-2xl p-6 sm:p-7 space-y-5 border border-slate-200/80 text-center" dir="rtl">
