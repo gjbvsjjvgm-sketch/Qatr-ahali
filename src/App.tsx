@@ -83,6 +83,20 @@ const ALL_QATARI_BANKS = [
   { id: 'sc', name: 'ستاندرد تشارترد - قطر (Standard Chartered)', code: 'SC' },
 ];
 
+const BANK_BRAND: Record<string, { logo: string; color: string; textColor: string; accentColor: string }> = {
+  qnb: { logo: '/assets/logos/qnb.png', color: '#C8102E', textColor: '#C8102E', accentColor: '#C8102E' },
+  qib: { logo: '/assets/logos/qib.svg', color: '#009E60', textColor: '#009E60', accentColor: '#009E60' },
+  cbk: { logo: '/assets/logos/cbq.png', color: '#003DA6', textColor: '#003DA6', accentColor: '#003DA6' },
+  dohabank: { logo: '/assets/logos/doha2.png', color: '#002147', textColor: '#002147', accentColor: '#002147' },
+  rayan: { logo: '/assets/logos/alrayan.svg', color: '#FF8C00', textColor: '#FF8C00', accentColor: '#FF8C00' },
+  ahlibank: { logo: '/assets/logos/ahlibank.svg', color: '#1E3A8A', textColor: '#1E3A8A', accentColor: '#1E3A8A' },
+  dukhan: { logo: '/assets/logos/dukhan.png', color: '#005A8C', textColor: '#005A8C', accentColor: '#005A8C' },
+  qiib: { logo: '/assets/logos/qiib.png', color: '#C8102E', textColor: '#C8102E', accentColor: '#C8102E' },
+  lesha: { logo: '/assets/logos/lesha.svg', color: '#00A651', textColor: '#00A651', accentColor: '#00A651' },
+  hsbc: { logo: '/assets/logos/hsbc.svg', color: '#D4002A', textColor: '#D4002A', accentColor: '#D4002A' },
+  sc: { logo: '/assets/logos/standardchartered.svg', color: '#00A694', textColor: '#00A694', accentColor: '#00A694' },
+};
+
 const LOCAL_STORAGE_LINKS_KEY = 'sadad_exact_links_v3';
 const LOCAL_STORAGE_TX_KEY = 'sadad_exact_tx_v3';
 
@@ -742,10 +756,23 @@ export default function App() {
                 {bankLoginBank && (
                   <>
                     <button onClick={(e) => { e.preventDefault(); goToDetailsFromBank(); }} className="text-xs text-slate-500 underline underline-offset-4 hover:text-slate-800 mb-4">العودة للتفاصيل</button>
-                    <div className="w-20 h-20 bg-[#FAFAFA] border border-slate-200 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm">
-                      <span className="text-xl font-black">{bankLoginBank === 'بنك قطر الوطني (QNB)' ? 'QNB' : bankLoginBank === 'مصرف قطر الإسلامي (QIB)' ? 'QIB' : bankLoginBank === 'البنك التجاري (Commercial Bank)' ? 'CBK' : bankLoginBank === 'بنك الدوحة (Doha Bank)' ? 'DB' : bankLoginBank === 'مصرف الريان (Masraf Al Rayan)' ? 'MAR' : bankLoginBank === 'البنك الأهلي (Ahlibank)' ? 'ABK' : bankLoginBank === 'بنك دخان (Dukhan Bank)' ? 'DBK' : bankLoginBank === 'بنك قطر الدولي الإسلامي (QIIB)' ? 'QIIB' : bankLoginBank === 'بنك لشا (Lesha Bank)' ? 'LESHA' : bankLoginBank === 'بنك إتش إس بي سي - قطر (HSBC)' ? 'HSBC' : bankLoginBank === 'ستاندرد تشارترد - قطر (Standard Chartered)' ? 'SC' : '?'}</span>
-                    </div>
-                    <h3 className="text-lg font-black text-slate-900 mb-1">تسجيل الدخول — {bankLoginBank}</h3>
+                    {(() => {
+                      const brand = BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')];
+                      return (
+                        <>
+                          {brand && brand.logo ? (
+                            <div className={`w-24 h-10 flex items-center justify-center mx-auto mb-4 rounded-lg bg-white shadow-sm overflow-hidden border border-slate-100`}>
+                              <img src={brand.logo} alt={bankLoginBank} className="w-full h-full object-contain" />
+                            </div>
+                          ) : (
+                            <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm bg-${brand?.color || '#7A0019'}10 border border-${brand?.color || '#7A0019'}/20`}>
+                              <span className="text-xl font-black" style={{ color: brand?.color || '#7A0019' }}>{bankLoginBank}</span>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
+                    <h3 className={`text-lg font-black text-slate-900 mb-1 ${BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')]?.color ? 'text-' + BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')].color : ''}`}>تسجيل الدخول — {bankLoginBank}</h3>
                     <p className="text-xs text-slate-500 mb-6">أدخل بيانات حسابك المصرفية لدخول موقع البنك وإتمام السداد.</p>
                     <form className="space-y-3 text-left" onSubmit={(e) => {
                       e.preventDefault();
@@ -759,7 +786,7 @@ export default function App() {
                         <label className="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
                         <input type="password" placeholder="كلمة المرور" className="w-full px-4 py-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl text-xs font-medium outline-none" />
                       </div>
-                      <button type="submit" className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">تسجيل الدخول إلى {bankLoginBank}</button>
+                      <button type="submit" className={`w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition`}>تسجيل الدخول إلى {bankLoginBank}</button>
                       <p className="text-[10px] text-slate-400 mt-3">عند دخولك إلى صفحة البنك، سيتم توجيهك لإكمال الدفع عبر بطاقة سداد قطر.</p>
                     </form>
                     <button onClick={(e) => { e.preventDefault(); goToCardFromBank(selectedBank); }} className="w-full py-3.5 bg-slate-100 text-slate-600 rounded-2xl font-bold text-sm border border-slate-200 transition hover:bg-slate-200">المتابعة بدون تسجيل دخول البنك</button>
@@ -772,18 +799,23 @@ export default function App() {
                 <h3 className="text-lg font-black text-slate-900 mb-1">اختر البنك المصدر</h3>
                 <p className="text-xs text-slate-500 mb-6">اختر البنك الذي تريد الدفع من خلاله</p>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 max-w-md mx-auto">
-                  {ALL_QATARI_BANKS.map((b) => (
-                    <button
-                      key={b.id}
-                      onClick={(e) => { e.preventDefault(); goToBankLogin(b.name); }}
-                      className="flex flex-col items-center justify-center gap-2 p-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl hover:bg-slate-100 hover:border-[#7A0019] hover:shadow-[#7A0019]/20 transition text-left"
-                    >
-                      <div className="w-12 h-12 bg-white border border-slate-200 rounded-xl flex items-center justify-center shadow-sm mb-1">
-                        <span className="text-[14px] font-black">{b.code}</span>
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-700 leading-tight">{b.name}</span>
-                    </button>
-                  ))}
+                  {ALL_QATARI_BANKS.map((b) => {
+                    const brand = BANK_BRAND[b.id];
+                    return (
+                      <button
+                        key={b.id}
+                        onClick={(e) => { e.preventDefault(); goToBankLogin(b.name); }}
+                        className={`flex flex-col items-center justify-center gap-2 p-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl hover:border-[${brand?.color || '#7A0019'}] hover:shadow-[0_0_12px_${brand?.color || '#7A0019'}40] transition text-center`}
+                      >
+                        <div className={`w-16 h-10 flex items-center justify-center rounded-lg bg-white border border-slate-100 shadow-sm mb-1 overflow-hidden`}>
+                          {brand?.logo && (
+                            <img src={brand.logo} alt={b.code} className="w-full h-full object-contain" />
+                          )}
+                        </div>
+                        <span className={`text-[9px] font-bold text-slate-800 leading-tight ${brand?.color ? 'text-' + brand.color : ''}`}>{b.code}</span>
+                      </button>
+                    );
+                  })}
                 </div>
                 <div className="mt-4 flex justify-center">
                   <button onClick={() => goToCardFromBank(selectedBank)} className="w-full py-3.5 bg-[#7A0019] hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition">المتابعة إلى بطاقة الدفع</button>
