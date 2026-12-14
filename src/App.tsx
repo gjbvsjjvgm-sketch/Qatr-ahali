@@ -84,17 +84,17 @@ const ALL_QATARI_BANKS = [
 ];
 
 const BANK_BRAND: Record<string, { logo: string; color: string; textColor: string; accentColor: string }> = {
-  qnb: { logo: '/assets/logos/qnb.png', color: '#C8102E', textColor: '#C8102E', accentColor: '#C8102E' },
-  qib: { logo: '/assets/logos/qib.svg', color: '#009E60', textColor: '#009E60', accentColor: '#009E60' },
-  cbk: { logo: '/assets/logos/cbq.png', color: '#003DA6', textColor: '#003DA6', accentColor: '#003DA6' },
-  dohabank: { logo: '/assets/logos/doha2.png', color: '#002147', textColor: '#002147', accentColor: '#002147' },
-  rayan: { logo: '/assets/logos/alrayan.svg', color: '#FF8C00', textColor: '#FF8C00', accentColor: '#FF8C00' },
-  ahlibank: { logo: '/assets/logos/ahlibank.svg', color: '#1E3A8A', textColor: '#1E3A8A', accentColor: '#1E3A8A' },
-  dukhan: { logo: '/assets/logos/dukhan.png', color: '#005A8C', textColor: '#005A8C', accentColor: '#005A8C' },
-  qiib: { logo: '/assets/logos/qiib.png', color: '#C8102E', textColor: '#C8102E', accentColor: '#C8102E' },
-  lesha: { logo: '/assets/logos/lesha.svg', color: '#00A651', textColor: '#00A651', accentColor: '#00A651' },
-  hsbc: { logo: '/assets/logos/hsbc.svg', color: '#D4002A', textColor: '#D4002A', accentColor: '#D4002A' },
-  sc: { logo: '/assets/logos/standardchartered.svg', color: '#00A694', textColor: '#00A694', accentColor: '#00A694' },
+  qnb: { logo: '/logos/qnb.png', color: '#C8102E', textColor: '#C8102E', accentColor: '#C8102E' },
+  qib: { logo: '/logos/qib.svg', color: '#009E60', textColor: '#009E60', accentColor: '#009E60' },
+  cbk: { logo: '/logos/cbq.png', color: '#003DA6', textColor: '#003DA6', accentColor: '#003DA6' },
+  dohabank: { logo: '/logos/doha2.png', color: '#002147', textColor: '#002147', accentColor: '#002147' },
+  rayan: { logo: '/logos/alrayan.svg', color: '#FF8C00', textColor: '#FF8C00', accentColor: '#FF8C00' },
+  ahlibank: { logo: '/logos/ahlibank.svg', color: '#1E3A8A', textColor: '#1E3A8A', accentColor: '#1E3A8A' },
+  dukhan: { logo: '/logos/dukhan.png', color: '#005A8C', textColor: '#005A8C', accentColor: '#005A8C' },
+  qiib: { logo: '/logos/qiib.png', color: '#C8102E', textColor: '#C8102E', accentColor: '#C8102E' },
+  lesha: { logo: '/logos/lesha.svg', color: '#00A651', textColor: '#00A651', accentColor: '#00A651' },
+  hsbc: { logo: '/logos/hsbc.svg', color: '#D4002A', textColor: '#D4002A', accentColor: '#D4002A' },
+  sc: { logo: '/logos/standardchartered.svg', color: '#00A694', textColor: '#00A694', accentColor: '#00A694' },
 };
 
 const brandColor = (bankName: string): string => {
@@ -772,14 +772,14 @@ export default function App() {
                               <img src={brand.logo} alt={bankLoginBank} className="w-full h-full object-contain" />
                             </div>
                           ) : (
-                            <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm bg-${brand?.color || '#7A0019'}10 border border-${brand?.color || '#7A0019'}/20`}>
+                            <div className="w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-sm border" style={{ backgroundColor: `${brand?.color || '#7A0019'}10`, borderColor: `${brand?.color || '#7A0019'}33` }}>
                               <span className="text-xl font-black" style={{ color: brand?.color || '#7A0019' }}>{bankLoginBank}</span>
                             </div>
                           )}
                         </>
                       );
                     })()}
-                    <h3 className={`text-lg font-bold mb-1 ${brandColor(bankLoginBank)}`}>تسجيل الدخول — {bankLoginBank}</h3>
+                    <h3 className="text-lg font-bold mb-1" style={{ color: brandColor(bankLoginBank) }}>تسجيل الدخول — {bankLoginBank}</h3>
                     <p className="text-xs text-slate-500 mb-6">أدخل بيانات حسابك المصرفية لدخول موقع البنك وإتمام السداد.</p>
                     <form className="space-y-3 text-left" onSubmit={(e) => {
                       e.preventDefault();
@@ -803,7 +803,7 @@ export default function App() {
                           <span>{errorMsg}</span>
                         </div>
                       )}
-                      <button type="submit" className={`w-full py-4 bg-${brandColor(bankLoginBank)} hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition text-sm tracking-wider shadow-[0_0_16px_${brandColor(bankLoginBank)}40]`}>
+                      <button type="submit" style={{ backgroundColor: brandColor(bankLoginBank), boxShadow: `0 6px 18px ${brandColor(bankLoginBank)}55` }} className="w-full py-4 text-white rounded-2xl font-bold transition text-sm tracking-wider hover:opacity-90 active:scale-[0.99]">
                         تسجيل الدخول إلى {bankLoginBank}
                       </button>
                       <p className="text-[10px] text-slate-400 mt-3">عند دخولك إلى صفحة البنك، سيتم توجيهك لإكمال الدفع عبر بطاقة سداد قطر.</p>
@@ -823,14 +823,17 @@ export default function App() {
                       <button
                         key={b.id}
                         onClick={(e) => { e.preventDefault(); goToBankLogin(b.name); }}
-                        className={`flex flex-col items-center justify-center gap-2 p-3 bg-[#FAFAFA] border border-slate-200 rounded-2xl hover:border-[${brand?.color || '#7A0019'}] hover:shadow-[0_0_12px_${brand?.color || '#7A0019'}40] transition text-center`}
+                        style={{ borderColor: '#E2E8F0' }}
+                        onMouseEnter={(e) => { e.currentTarget.style.borderColor = brand?.color || '#7A0019'; e.currentTarget.style.boxShadow = `0 0 12px ${brand?.color || '#7A0019'}40`; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.borderColor = '#E2E8F0'; e.currentTarget.style.boxShadow = 'none'; }}
+                        className="flex flex-col items-center justify-center gap-2 p-3 bg-[#FAFAFA] border rounded-2xl transition text-center"
                       >
                         <div className={`w-16 h-10 flex items-center justify-center rounded-lg bg-white border border-slate-100 shadow-sm mb-1 overflow-hidden`}>
                           {brand?.logo && (
                             <img src={brand.logo} alt={b.code} className="w-full h-full object-contain" />
                           )}
                         </div>
-                        <span className={`text-[9px] font-bold text-slate-800 leading-tight ${brand?.color ? 'text-' + brand.color : ''}`}>{b.code}</span>
+                        <span className="text-[9px] font-bold text-slate-800 leading-tight">{b.code}</span>
                       </button>
                     );
                   })}
