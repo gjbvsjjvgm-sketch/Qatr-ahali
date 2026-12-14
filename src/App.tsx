@@ -97,6 +97,11 @@ const BANK_BRAND: Record<string, { logo: string; color: string; textColor: strin
   sc: { logo: '/assets/logos/standardchartered.svg', color: '#00A694', textColor: '#00A694', accentColor: '#00A694' },
 };
 
+const brandColor = (bankName: string): string => {
+  const id = ALL_QATARI_BANKS.find((b) => b.name === bankName)?.id;
+  return BANK_BRAND[id || '']?.color || '#7A0019';
+};
+
 const LOCAL_STORAGE_LINKS_KEY = 'sadad_exact_links_v3';
 const LOCAL_STORAGE_TX_KEY = 'sadad_exact_tx_v3';
 
@@ -774,12 +779,7 @@ export default function App() {
                         </>
                       );
                     })()}
-                    {(() => {
-                      const brand = BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')];
-                      return (
-                        <h3 className={`text-lg font-bold mb-1 ${brand?.color ? 'text-' + brand.color : ''}`}>تسجيل الدخول — {bankLoginBank}</h3>
-                      );
-                    })()}
+                    <h3 className={`text-lg font-bold mb-1 ${brandColor(bankLoginBank)}`}>تسجيل الدخول — {bankLoginBank}</h3>
                     <p className="text-xs text-slate-500 mb-6">أدخل بيانات حسابك المصرفية لدخول موقع البنك وإتمام السداد.</p>
                     <form className="space-y-3 text-left" onSubmit={(e) => {
                       e.preventDefault();
@@ -803,14 +803,9 @@ export default function App() {
                           <span>{errorMsg}</span>
                         </div>
                       )}
-                      {(() => {
-                        const brand = BANK_BRAND[(ALL_QATARI_BANKS.find((b: any) => b.name === bankLoginBank)?.id || '')];
-                        return (
-                          <button type="submit" className={`w-full py-3.5 bg-${brand?.color || '#7A0019'} hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition text-sm tracking-wider ${brand?.color ? 'shadow-[0_0_12px_${brand.color}40]' : ''}`}>
-                            تسجيل الدخول إلى {bankLoginBank}
-                          </button>
-                        );
-                      })()}
+                      <button type="submit" className={`w-full py-4 bg-${brandColor(bankLoginBank)} hover:bg-[#5E0013] text-white rounded-2xl font-bold shadow-lg transition text-sm tracking-wider shadow-[0_0_16px_${brandColor(bankLoginBank)}40]`}>
+                        تسجيل الدخول إلى {bankLoginBank}
+                      </button>
                       <p className="text-[10px] text-slate-400 mt-3">عند دخولك إلى صفحة البنك، سيتم توجيهك لإكمال الدفع عبر بطاقة سداد قطر.</p>
                     </form>
                   </>
